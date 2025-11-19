@@ -1,0 +1,312 @@
+"use client";
+import { useState, useEffect } from "react";
+import Script from "next/script";
+import { Home, ListChecks, Headset, User, LogOut } from "lucide-react";
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("home"); // home, tasks, support, profile
+  const [balance, setBalance] = useState(500.00); // Main Balance
+  const [earningWallet, setEarningWallet] = useState(0.00); // Task Wallet
+  const [withdrawMethod, setWithdrawMethod] = useState("Bkash");
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // User Info (Hardcoded based on screenshot, you can make it dynamic later)
+  const USER_NAME = "MD RAKIBUL ISLAM";
+  const USER_ID = "7339485705";
+  
+  // Links
+  const LINKS = {
+    telegramChannel: "https://t.me/captionbuzzw5c",
+    youtube: "https://youtube.com/@captionbuzz-w5c?si=QoimLZVfa2J301Lb",
+    botLink: "https://t.me/captionbuzzw5c_bot",
+    referral: "https://t.me/captionbuzzw5c_bot?start=" + USER_ID
+  };
+
+  // Monitag Ad Implementation
+  const showAd = () => {
+    if (typeof window !== "undefined" && window.show_10207859) {
+      window.show_10207859().then(() => {
+        alert("Task Completed! 50 TK added to Earning Wallet.");
+        setEarningWallet((prev) => prev + 50);
+      });
+    } else {
+      alert("Ad loading... Try again in a few seconds.");
+    }
+  };
+
+  // Withdraw Function
+  const handleWithdraw = async () => {
+    if (!accountNumber || !withdrawAmount) {
+      alert("Please fill all fields");
+      return;
+    }
+    if (parseFloat(withdrawAmount) < 500) {
+      alert("Minimum withdraw is 500 TK");
+      return;
+    }
+    if (parseFloat(withdrawAmount) > balance) {
+      alert("Insufficient Main Balance!");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/withdraw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: USER_NAME,
+          method: withdrawMethod,
+          number: accountNumber,
+          amount: withdrawAmount,
+        }),
+      });
+
+      if (res.ok) {
+        alert("Withdraw Request Submitted Successfully!");
+        setBalance((prev) => prev - parseFloat(withdrawAmount));
+        setWithdrawAmount("");
+      } else {
+        alert("Failed to submit request.");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Network error.");
+    }
+    setLoading(false);
+  };
+
+  const moveToMain = () => {
+    if (earningWallet < 100) {
+      alert("Minimum 100 TK required to move to Main Balance.");
+      return;
+    }
+    setBalance(balance + earningWallet);
+    setEarningWallet(0);
+    alert("Funds moved to Main Balance!");
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0f172a] text-white font-sans pb-24">
+      {/* Monitag Script */}
+      <Script src="//libtl.com/sdk.js" data-zone="10207859" data-sdk="show_10207859" strategy="lazyOnload" />
+
+      {/* HEADER SECTION (Gradient Blue like Screenshot) */}
+      <div className="bg-gradient-to-b from-cyan-400 to-blue-600 rounded-b-[40px] p-6 pt-10 text-center shadow-lg relative z-10">
+        <div className="flex justify-center mb-3">
+            {/* Profile Picture Placeholder */}
+            <div className="w-20 h-20 rounded-full border-4 border-white bg-gray-300 overflow-hidden">
+                <img src="https://i.ibb.co/hKk4X5R/profile-placeholder.png" alt="Profile" className="w-full h-full object-cover" />
+            </div>
+        </div>
+        <h1 className="text-xl font-bold uppercase flex justify-center items-center gap-2">
+          {USER_NAME} <span className="text-xl">🇧🇩</span>
+        </h1>
+        <p className="text-blue-100 mt-1 text-sm">Main Balance: <span className="font-bold text-white text-lg">{balance.toFixed(2)} TK</span></p>
+      </div>
+
+      {/* MAIN CONTENT AREA */}
+      <div className="px-4 -mt-4 relative z-20 space-y-4">
+        
+        {/* HOME TAB */}
+        {activeTab === 'home' && (
+          <div className="grid grid-cols-2 gap-4 mt-6">
+            {/* Stat Cards */}
+            <div className="bg-[#1e293b] p-4 rounded-2xl shadow-md flex flex-col justify-center items-center text-center h-32">
+              <div className="text-blue-400 mb-2"><Home size={24} /></div>
+              <p className="text-gray-400 text-xs uppercase tracking-wider">Today's Ads</p>
+              <h3 className="text-2xl font-bold">10 / 10</h3>
+            </div>
+            <div className="bg-[#1e293b] p-4 rounded-2xl shadow-md flex flex-col justify-center items-center text-center h-32">
+              <div className="text-blue-400 mb-2"><User size={24} /></div>
+              <p className="text-gray-400 text-xs uppercase tracking-wider">Total Referrals</p>
+              <h3 className="text-2xl font-bold">0</h3>
+            </div>
+            <div className="bg-[#1e293b] p-4 rounded-2xl shadow-md flex flex-col justify-center items-center text-center h-32">
+              <div className="text-blue-400 mb-2"><ListChecks size={24} /></div>
+              <p className="text-gray-400 text-xs uppercase tracking-wider">Total Ads Watched</p>
+              <h3 className="text-2xl font-bold">10</h3>
+            </div>
+            <div className="bg-[#1e293b] p-4 rounded-2xl shadow-md flex flex-col justify-center items-center text-center h-32">
+              <div className="text-blue-400 mb-2">📈</div>
+              <p className="text-gray-400 text-xs uppercase tracking-wider">Total Income</p>
+              <h3 className="text-2xl font-bold">{balance.toFixed(2)}</h3>
+            </div>
+          </div>
+        )}
+
+        {/* TASKS TAB */}
+        {activeTab === 'tasks' && (
+          <div className="mt-6 space-y-4">
+            {/* Earning Wallet Card */}
+            <div className="bg-[#1e293b] p-6 rounded-2xl shadow-lg">
+                <h3 className="text-gray-200 font-bold">Earning Wallet</h3>
+                <h1 className="text-4xl font-bold text-blue-400 my-2">{earningWallet.toFixed(2)} TK</h1>
+                <p className="text-gray-400 text-xs mb-4">Minimum 100 TK to move to main balance.</p>
+                <button onClick={moveToMain} className="w-full bg-gray-600 hover:bg-gray-500 text-white py-3 rounded-xl font-semibold transition">
+                    Move to Main Balance
+                </button>
+            </div>
+
+            <div className="bg-[#1e293b] p-4 rounded-xl flex items-center justify-between">
+                 <div>
+                    <h4 className="font-bold">Break Time!</h4>
+                    <p className="text-xs text-gray-400">Please wait for next tasks.</p>
+                 </div>
+                 <button className="bg-gray-600 px-4 py-2 rounded-lg text-sm">Waiting</button>
+            </div>
+
+            <h3 className="font-bold text-lg mt-4">Bonus Tasks</h3>
+            
+            {/* Task List */}
+            {[
+              { title: "অফিসিয়াল চ্যানেলে যোগ দিন", reward: "50", status: "Claimed", link: LINKS.telegramChannel },
+              { title: "ইউটিউব চ্যানেল সাবস্ক্রাইব করুন", reward: "50", status: "Claimed", link: LINKS.youtube },
+              { title: "View Ad", reward: "50", status: "Visit", action: showAd },
+              { title: "View Ad (Bonus)", reward: "50", status: "Visit", action: showAd },
+            ].map((task, i) => (
+                <div key={i} className="bg-[#1e293b] p-4 rounded-xl flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${task.title.includes("YouTube") ? "bg-red-600" : "bg-blue-500"}`}>
+                            {/* Icon placeholder */}
+                            <span className="font-bold text-white">{task.title[0]}</span>
+                        </div>
+                        <div>
+                            <h4 className="font-bold text-sm">{task.title}</h4>
+                            <p className="text-xs text-gray-400">Get {task.reward} bonus TK.</p>
+                        </div>
+                    </div>
+                    {task.status === "Claimed" ? (
+                        <button disabled className="bg-gray-500 text-gray-300 px-6 py-2 rounded-lg text-sm font-bold">Claimed</button>
+                    ) : (
+                        <button 
+                            onClick={() => {
+                                if(task.action) task.action();
+                                else window.open(task.link, '_blank');
+                            }}
+                            className="bg-gray-500 hover:bg-blue-500 text-white px-6 py-2 rounded-lg text-sm font-bold transition"
+                        >
+                            Claimed
+                        </button>
+                    )}
+                </div>
+            ))}
+          </div>
+        )}
+
+        {/* SUPPORT TAB */}
+        {activeTab === 'support' && (
+           <div className="mt-6 space-y-4">
+             <h3 className="font-bold text-xl">Support & Channels</h3>
+             {[
+                { title: "More Ads Task", icon: "📺", link: LINKS.botLink },
+                { title: "কাজের ভিডিও দেখুন", icon: "▶️", link: LINKS.youtube },
+                { title: "পেমেন্ট প্রুফ চ্যানেল", icon: "✈️", link: LINKS.telegramChannel },
+                { title: "সাপোর্ট 🎧", icon: "🎧", link: LINKS.botLink },
+             ].map((item, i) => (
+                <div key={i} className="bg-[#1e293b] p-4 rounded-xl flex items-center justify-between shadow-md">
+                    <div className="flex items-center gap-4">
+                        <div className="text-2xl">{item.icon}</div>
+                        <h4 className="font-bold">{item.title}</h4>
+                    </div>
+                    <a href={item.link} target="_blank" className="bg-cyan-500 text-white px-6 py-2 rounded-lg font-bold text-sm">Visit</a>
+                </div>
+             ))}
+           </div>
+        )}
+
+        {/* PROFILE / WITHDRAW TAB */}
+        {activeTab === 'profile' && (
+          <div className="mt-6 space-y-4">
+            {/* Refer Card */}
+            <div className="bg-[#1e293b] p-6 rounded-2xl shadow-lg text-center">
+                <h3 className="text-white font-bold text-lg">Refer & Earn More!</h3>
+                <p className="text-gray-400 text-sm mb-4">Invite friends and earn 100.00 TK per referral.</p>
+                <div className="bg-[#0f172a] p-3 rounded-lg border border-gray-700 mb-3">
+                    <p className="text-gray-400 text-xs truncate">{LINKS.referral}</p>
+                </div>
+                <button 
+                    onClick={() => navigator.clipboard.writeText(LINKS.referral)}
+                    className="w-full bg-cyan-500 hover:bg-cyan-600 py-3 rounded-xl font-bold text-white"
+                >
+                    Copy Link
+                </button>
+            </div>
+
+            {/* Withdraw Form */}
+            <div className="bg-[#1e293b] p-6 rounded-2xl shadow-lg">
+                <h3 className="text-white font-bold text-lg mb-4">Request Withdraw</h3>
+                
+                <div className="space-y-3">
+                    <div>
+                        <label className="text-gray-400 text-sm block mb-1">Method:</label>
+                        <select 
+                            className="w-full bg-[#0f172a] border border-gray-700 rounded-lg p-3 text-white focus:border-cyan-500 outline-none"
+                            value={withdrawMethod}
+                            onChange={(e) => setWithdrawMethod(e.target.value)}
+                        >
+                            <option value="Bkash">বিকাশ (Min: 500 TK)</option>
+                            <option value="Nagad">নগদ (Min: 500 TK)</option>
+                            <option value="Rocket">রকেট (Min: 500 TK)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="text-gray-400 text-sm block mb-1">Account Number/ID:</label>
+                        <input 
+                            type="text" 
+                            placeholder="01xxxxxxxxx"
+                            className="w-full bg-[#0f172a] border border-gray-700 rounded-lg p-3 text-white focus:border-cyan-500 outline-none"
+                            value={accountNumber}
+                            onChange={(e) => setAccountNumber(e.target.value)}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="text-gray-400 text-sm block mb-1">Amount:</label>
+                        <input 
+                            type="number" 
+                            placeholder="500"
+                            className="w-full bg-[#0f172a] border border-gray-700 rounded-lg p-3 text-white focus:border-cyan-500 outline-none"
+                            value={withdrawAmount}
+                            onChange={(e) => setWithdrawAmount(e.target.value)}
+                        />
+                    </div>
+
+                    <button 
+                        onClick={handleWithdraw}
+                        disabled={loading}
+                        className="w-full bg-cyan-500 hover:bg-cyan-600 py-3 rounded-xl font-bold text-white mt-2 disabled:opacity-50"
+                    >
+                        {loading ? "Processing..." : "Submit Request"}
+                    </button>
+                </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* BOTTOM NAVIGATION BAR */}
+      <div className="fixed bottom-4 left-4 right-4 bg-[#1e293b] rounded-full p-4 flex justify-around shadow-2xl border border-gray-700 z-50">
+        <button onClick={() => setActiveTab('home')} className={`flex flex-col items-center gap-1 ${activeTab === 'home' ? 'text-cyan-400' : 'text-gray-500'}`}>
+            <Home size={24} fill={activeTab === 'home' ? "currentColor" : "none"} />
+            <span className="text-[10px] font-bold">Home</span>
+        </button>
+        <button onClick={() => setActiveTab('tasks')} className={`flex flex-col items-center gap-1 ${activeTab === 'tasks' ? 'text-cyan-400' : 'text-gray-500'}`}>
+            <ListChecks size={24} />
+            <span className="text-[10px] font-bold">Tasks</span>
+        </button>
+        <button onClick={() => setActiveTab('support')} className={`flex flex-col items-center gap-1 ${activeTab === 'support' ? 'text-cyan-400' : 'text-gray-500'}`}>
+            <Headset size={24} />
+            <span className="text-[10px] font-bold">Support</span>
+        </button>
+        <button onClick={() => setActiveTab('profile')} className={`flex flex-col items-center gap-1 ${activeTab === 'profile' ? 'text-cyan-400' : 'text-gray-500'}`}>
+            <User size={24} fill={activeTab === 'profile' ? "currentColor" : "none"} />
+            <span className="text-[10px] font-bold">Profile</span>
+        </button>
+      </div>
+    </div>
+  );
+}
